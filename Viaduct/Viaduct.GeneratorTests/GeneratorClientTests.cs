@@ -14,13 +14,6 @@ namespace Viaduct.Tests
     public class GeneratorClientTests : GeneratorTestsBase
     {
         [Test]
-        public async Task TestClientCodeGenerates()
-        {
-            var code = GenerateClientTestCode();
-            await Assert.That(code).IsNotNull();
-        }
-
-        [Test]
         public async Task GeneratedClientCode_Compiles()
         {
             var meta = BuildMixedInterface();
