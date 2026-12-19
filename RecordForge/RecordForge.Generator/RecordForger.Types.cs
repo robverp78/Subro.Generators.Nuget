@@ -42,7 +42,7 @@ namespace Subro.Generators
             return new(); //should not happen, exception path, so not optimized for performance
         }
 
-        internal static DiagnosticInfoProvider CreateInvalidKindDiagnostic(AttributeData attributeData)
+        internal static DiagnosticInfo CreateInvalidKindDiagnostic(AttributeData attributeData)
             => Diagnostics.Error("AIRINVKIND", "Invalid value for " + nameof(RecordKind))
                     .CreateDiagnosticInfo(LocationInfo.From(attributeData));
     }

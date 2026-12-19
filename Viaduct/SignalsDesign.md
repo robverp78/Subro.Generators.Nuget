@@ -373,7 +373,10 @@ public topic deliberately.
 
 - **`Viaduct.Signals.Postgres`** (Npgsql 8.0.5, server-only, in `Viaduct.slnx`):
   `signals.UsePostgres(connectionString | dataSource, o => …)` registers `PostgresSignalStore` and `PostgresSignalBus`
-  separately on a shared `PostgresSignalDatabase`.
+  separately on a shared `PostgresSignalDatabase`. *2026-12-15:* also `UsePostgres(services => dataSource, …)`, a data
+  source the application registers, so the signals share its pool. A connection string makes a pool of the signals' own,
+  allowed its `Maximum Pool Size` again beside the application's: on a hosted plan's connection limit that once left
+  Vesta's website none (Vesta bug V2). The bus's `LISTEN` holds one of the pool's connections while it runs.
 - **Tables**: `viaduct_signals` (`id` identity, `xid bigint` defaulting to `pg_current_xact_id()`, `type`, `topic`, `at`,
   `data json` so the payload comes back as written) and `viaduct_signals_floor` (one row: the highest cursor removed).
   Created when missing at first use (`CreateSchema`, default on), or by the application from
@@ -440,21 +443,26 @@ public topic deliberately.
   `PermissionChangeSignals`, an EF interceptor added by `UseVestaSaveHooks` after the save hooks on every context that maps
   role assignments, sends `PermissionsChanged` for each person whose assignments a save added, changed or removed, once the
   save is done (the role that comes with a membership included); a failure to send is logged, the save stands.
+  *(2026-12-14)* Also between the API's own instances: `IVestaServerSignals` (`servers.settings`, a topic no app may ask
+  for) tells the others whose settings were saved, and `SettingsChangeListener`, a hosted service on each, has them read
+  again (SettingsCachingDesign.md, step 3; `Vesta.Api/Signals/SettingsChangeSignals.cs`).
 - **Web host pass-through** (`ApiPassThrough`): passes `Last-Event-ID` on, and passes a `text/event-stream` answer on as
   it arrives, flushing each piece, buffering off, `X-Accel-Buffering: no`; the app leaving or the API going away ends it
   quietly.
-- **App**: `AddVestaSignals(hostAddress, …)` in Vesta.Client.Shared (registered by Vesta.Wasm with the app's header):
-  the connection to `/api/signals`, and `VestaSignalHandler`, which reloads the permissions. The layout has
+- **App**: `AddVestaSignals` in Vesta.Client.Shared, which `AddVestaApp` calls over the host's API connection with its
+  handlers where the host hears signals (`VestaAppHost.HearsSignals`, since 2026-12-14; before, Vesta.Wasm registered it):
+  the connection to `/api/signals` (`signals` below the host's API address), and `VestaSignalHandler`, which reloads the permissions. The layout has
   `<SSignalHost StartClient="@signedIn" />` (connects only for a signed-in user) and the header `<SSignalStatus DotOnly />`
   (only while not connected); the stylesheet is in Vesta.Web's `App.razor`. Vesta.Web's own prerendering registers no
-  signals; MAUI has no API access yet.
-- **`IPermissionBuffer.RefreshAsync`** (Vesta.Core): loads the permissions again keeping the held ones until the new ones
+  signals (`HearsSignals = false`); MAUI says it hears them, at the API's own `/signals`, but has no API access yet
+  (`VestaApiConnection.None`), so it registers none until it has.
+- **`IRoleHoldingsBuffer.RefreshAsync`** (Subro.Core; `IPermissionBuffer` in Vesta.Core until 2026-12-17): loads the permissions again keeping the held ones until the new ones
   are there, so nothing reads "not known" in between (`Invalidate` would close the page in view for a moment). Default
   interface implementation for other buffers.
 - **Viaduct, from running it**: a server out of reach (no answer) no longer counts towards moving on from server-sent
   events to polling; only an error answer or a stream that stays silent does (`FallbackAfterFailures`). Seen when the
   servers were restarted: the app had moved to polling after two refused connections.
-- **Tests**: `Vesta.Api.Tests/PermissionChangeSignalsTests.cs` (2, on the test database), `PermissionBufferTests` (+2),
+- **Tests**: `Vesta.Api.Tests/PermissionChangeSignalsTests.cs` (2, on the test database), `PermissionBufferTests` (+2, now `RoleHoldingsBufferTests` in Subro.Core.Tests),
   `SignalConnectionTests` (+2: errors move on, out of reach is waited out). Vesta.Api.Tests 446, Vesta.Client.Tests 196,
   Vesta.Web.Tests 22 green; Viaduct all green.
 - **Run in the browser** (vesta-api + vesta-web, the WebAssembly app, signed in as `groups-check@vesta.test`): the app

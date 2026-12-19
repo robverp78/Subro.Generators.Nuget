@@ -12,8 +12,8 @@
 	
 	
 	<ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.TestHost" Version="10.0.0" />
-    <PackageReference Include="TUnit" Version="1.37.24" />
+    <PackageReference Include="Microsoft.AspNetCore.TestHost" Version="10.0.16" />
+    <PackageReference Include="TUnit" Version="1.95.1" />
   </ItemGroup>
 
   <ItemGroup>

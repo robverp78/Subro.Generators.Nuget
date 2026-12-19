@@ -44,6 +44,19 @@
 		<MinVerTagPrefix>v</MinVerTagPrefix>
 		<MinVerMinimumMajorMinor>0.1</MinVerMinimumMajorMinor>
 		<MinVerDefaultPreReleaseIdentifiers>alpha.0</MinVerDefaultPreReleaseIdentifiers>
+		<!--
+			Debug builds keep this generator's DLL unchanged until its code changes. A rebuilt DLL is
+			copied over the one dotnet watch or the IDE has loaded as an analyzer, which fails while
+			that one is locked (MSB3027, "locked by .NET Host"). Two things rebuilt it for nothing:
+			  - MinVer skips design-time builds, so those wrote AssemblyInfo with Directory.Build.props'
+			    version and every real build wrote MinVer's back. Debug takes the version from
+			    Directory.Build.props in both.
+			  - Git queries put the commit in AssemblyInfo and the SourceLink file, which changed both at
+			    every commit. Debug leaves them out.
+		-->
+		<MinVerSkip Condition="'$(Configuration)' == 'Debug'">true</MinVerSkip>
+		<EnableSourceControlManagerQueries Condition="'$(Configuration)' == 'Debug'">false</EnableSourceControlManagerQueries>
+		<EnableSourceLink Condition="'$(Configuration)' == 'Debug'">false</EnableSourceLink>
 		<Authors>Robert Verpalen</Authors>
 		<Description>Generate record/record struct/struct/class implementations from interfaces via a simple attribute. Ships runtime attributes plus a Roslyn incremental source generator.</Description>
 		<PackageTags>roslyn;source-generator;incremental-generator;record;record-struct;code-generation;interface</PackageTags>
@@ -73,8 +86,8 @@
 		<PackageReference Include="Microsoft.CodeAnalysis.Common" Version="5.3.0" />
 		<PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.3.0" />
 		<!-- MinVer: derives Version/PackageVersion from git tags at build time. Build-only, never shipped. -->
-		<PackageReference Include="MinVer" Version="6.0.0" PrivateAssets="all" />
-		<PackageReference Include="Subro.Generators.TransformResult" Version="1.4.1">
+		<PackageReference Include="MinVer" Version="8.0.0" PrivateAssets="all" />
+		<PackageReference Include="Subro.Generators.TransformResult" Version="1.5.2">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>

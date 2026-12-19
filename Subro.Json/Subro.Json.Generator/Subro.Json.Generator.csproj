@@ -10,6 +10,13 @@
     <IsRoslynComponent>true</IsRoslynComponent>
     <!-- Bundled into Subro.Json.csproj; never published as a standalone package. -->
     <IsPackable>false</IsPackable>
+    <!--
+      Debug builds leave the commit out of AssemblyInfo and the SourceLink file. It changed both at every
+      commit, so the next build rebuilt this generator and copied it over the one dotnet watch or the IDE
+      has loaded as an analyzer, which fails while that one is locked (MSB3027, "locked by .NET Host").
+    -->
+    <EnableSourceControlManagerQueries Condition="'$(Configuration)' == 'Debug'">false</EnableSourceControlManagerQueries>
+    <EnableSourceLink Condition="'$(Configuration)' == 'Debug'">false</EnableSourceLink>
   </PropertyGroup>
 
 
@@ -17,7 +24,7 @@
     <PackageReference Include="Microsoft.CodeAnalysis.Common" Version="5.0.0" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
     <!-- Shared source: compiled into this generator, nothing shipped with it. -->
-    <PackageReference Include="Subro.Generators.TransformResult" Version="1.5.1">
+    <PackageReference Include="Subro.Generators.TransformResult" Version="1.5.2">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
