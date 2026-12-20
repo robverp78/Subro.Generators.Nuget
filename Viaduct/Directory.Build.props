@@ -14,6 +14,10 @@
 
     <!-- Required for all projects that consume the Viaduct generator -->
     <InterceptorsNamespaces>$(InterceptorsNamespaces);Viaduct.Generated</InterceptorsNamespaces>
+
+    <!-- A packages.lock.json beside each project: the version and content hash of every package, checked at each
+         restore. Adding or updating a package changes it: commit it with the .csproj. -->
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
 
 </Project>

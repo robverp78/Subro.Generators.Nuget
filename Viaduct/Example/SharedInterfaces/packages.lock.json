@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "subro.json": {
+        "type": "Project"
+      },
+      "viaduct.core": {
+        "type": "Project",
+        "dependencies": {
+          "Subro.Json": "[0.0.1, )"
+        }
+      }
+    }
+  }
+}

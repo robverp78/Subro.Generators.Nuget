@@ -4,5 +4,8 @@
 		<TargetFramework>net10.0</TargetFramework>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
+		<!-- A packages.lock.json beside each project: the version and content hash of every package, checked at each
+		     restore. Adding or updating a package changes it: commit it with the .csproj. -->
+		<RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
 	</PropertyGroup>
 </Project>
