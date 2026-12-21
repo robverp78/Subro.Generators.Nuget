@@ -44,6 +44,17 @@ namespace Subro.Generators.Tests
         }
 
         [Test]
+        public async Task TestAMemberWithABodyIsNoFieldOfTheRecord()
+        {
+            var comp = GetTestCompilation().Create(interfaceInNamespace(
+                "interface IBase { int Stored { get; } int Computed => Stored * 2; } [GenerateRecord] interface IBar : IBase { string Name { get; } }"));
+            var record = comp.GetSymbol("Foo.Bar")!;
+            await Assert.That(record.GetMembers("Stored").Length).IsEqualTo(1);
+            await Assert.That(record.GetMembers("Name").Length).IsEqualTo(1);
+            await Assert.That(record.GetMembers("Computed").Length).IsEqualTo(0);
+        }
+
+        [Test]
         public void TestCreatedRecordIsUsable()
         {
             // Passes if the compilation does not throw.

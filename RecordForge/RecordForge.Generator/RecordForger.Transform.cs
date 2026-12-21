@@ -75,7 +75,10 @@ namespace Subro.Generators
 
                     //interface contains other symbols (methods) and/or properties without getters.
                     //For now assume implementers will create their own if it is partial.
-                    if (member is not IPropertySymbol p || p.GetMethod is null || p.IsStatic || p.IsIndexer || !claimed.Add(p.Name))
+                    //A default interface implementation (not abstract) already has a body: it is no field of the record, and a
+                    //property of the record would hide it (ITagsHolder.StoredTagDetails).
+                    if (member is not IPropertySymbol p || p.GetMethod is null || p.IsStatic || p.IsIndexer || !p.IsAbstract
+                        || !claimed.Add(p.Name))
                         continue;
 
                     declares = true;
