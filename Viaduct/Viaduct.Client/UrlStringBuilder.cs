@@ -50,7 +50,7 @@ namespace Viaduct.Client
             /// <returns>The same <see cref="StringBuilder"/> for chaining.</returns>
             /// <remarks>Format: ISO 8601 datetime with UTC, e.g. <c>2024-03-15T10:30:00Z</c></remarks>
             public StringBuilder AppendRoutePart(DateTime value) =>
-                sb.Append(value.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture));
+                sb.Append(value.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss.FFFFFFFZ", CultureInfo.InvariantCulture));
 
             /// <summary>
             /// Appends a <see cref="DateTimeOffset"/> value to the route.
@@ -58,7 +58,7 @@ namespace Viaduct.Client
             /// <returns>The same <see cref="StringBuilder"/> for chaining.</returns>
             /// <remarks>Format: ISO 8601 datetime with offset, e.g. <c>2024-03-15T10:30:00%2B01%3A00</c> (URL-escaped)</remarks>
             public StringBuilder AppendRoutePart(DateTimeOffset value) =>
-                sb.Append(Uri.EscapeDataString(value.ToString("yyyy-MM-ddTHH:mm:sszzz", CultureInfo.InvariantCulture)));
+                sb.Append(Uri.EscapeDataString(value.ToString("yyyy-MM-ddTHH:mm:ss.FFFFFFFzzz", CultureInfo.InvariantCulture)));
 
             /// <summary>
             /// Appends a <see cref="TimeOnly"/> value to the route.
@@ -66,7 +66,7 @@ namespace Viaduct.Client
             /// <returns>The same <see cref="StringBuilder"/> for chaining.</returns>
             /// <remarks>Format: ISO 8601 time only, e.g. <c>10:30:00</c></remarks>
             public StringBuilder AppendRoutePart(TimeOnly value) =>
-                sb.Append(value.ToString("HH:mm:ss", CultureInfo.InvariantCulture));
+                sb.Append(value.ToString("HH:mm:ss.FFFFFFF", CultureInfo.InvariantCulture));
 
             /// <summary>
             /// Appends a <see cref="TimeSpan"/> value to the route.

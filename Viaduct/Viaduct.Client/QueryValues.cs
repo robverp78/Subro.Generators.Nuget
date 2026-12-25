@@ -44,27 +44,30 @@ namespace Viaduct.Client
                 return sb.Append(buffer[..written]);
             }
 
-            /// <summary>Appends a moment in UTC, as a route part has it: <c>2026-11-03T10:30:00Z</c>, escaped.</summary>
+            /// <summary>
+            /// Appends a moment in UTC, as a route part has it: <c>2026-11-03T10:30:00Z</c>, escaped. The part of a second only
+            /// when there is one, to the last digit: a moment that came from the server, sent back to page from there, is that moment.
+            /// </summary>
             public StringBuilder AppendQueryValue(DateTime value)
             {
-                Span<char> buffer = stackalloc char[20];
-                value.ToUniversalTime().TryFormat(buffer, out var written, "yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture);
+                Span<char> buffer = stackalloc char[28];
+                value.ToUniversalTime().TryFormat(buffer, out var written, "yyyy-MM-ddTHH:mm:ss.FFFFFFFZ", CultureInfo.InvariantCulture);
                 return sb.AppendEscaped(buffer[..written]);
             }
 
             /// <summary>Appends a moment with its offset: <c>2026-11-03T10:30:00+01:00</c>, escaped (the <c>+</c> above all).</summary>
             public StringBuilder AppendQueryValue(DateTimeOffset value)
             {
-                Span<char> buffer = stackalloc char[25];
-                value.TryFormat(buffer, out var written, "yyyy-MM-ddTHH:mm:sszzz", CultureInfo.InvariantCulture);
+                Span<char> buffer = stackalloc char[33];
+                value.TryFormat(buffer, out var written, "yyyy-MM-ddTHH:mm:ss.FFFFFFFzzz", CultureInfo.InvariantCulture);
                 return sb.AppendEscaped(buffer[..written]);
             }
 
             /// <summary>Appends a time of day: <c>10:30:00</c>, escaped.</summary>
             public StringBuilder AppendQueryValue(TimeOnly value)
             {
-                Span<char> buffer = stackalloc char[8];
-                value.TryFormat(buffer, out var written, "HH:mm:ss", CultureInfo.InvariantCulture);
+                Span<char> buffer = stackalloc char[16];
+                value.TryFormat(buffer, out var written, "HH:mm:ss.FFFFFFF", CultureInfo.InvariantCulture);
                 return sb.AppendEscaped(buffer[..written]);
             }
 

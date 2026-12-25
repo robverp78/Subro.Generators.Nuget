@@ -40,6 +40,25 @@ namespace Viaduct.Tests
             await Assert.That(Written(sb => sb.AppendQueryValue(new TimeSpan(1, 2, 0, 0)))).IsEqualTo("1.02%3A00%3A00");
         }
 
+        /// <summary>
+        /// The part of a second goes along, in a query and in a route: a page of messages asked from before the oldest one
+        /// shown would otherwise skip those sent in the same second.
+        /// </summary>
+        [Test]
+        public async Task Moments_KeepThePartOfASecond_AsTheServerReadsThem()
+        {
+            var utc = new DateTime(2026, 11, 3, 10, 30, 0, DateTimeKind.Utc).AddTicks(1234567);
+            var moment = new DateTimeOffset(2026, 11, 3, 10, 30, 0, TimeSpan.FromHours(1)).AddTicks(1234560);
+            var time = new TimeOnly(9, 5, 0).Add(TimeSpan.FromTicks(1200000));
+
+            foreach (var written in new[] { Written(sb => sb.AppendQueryValue(utc)), Written(sb => sb.AppendRoutePart(utc)) })
+                await Assert.That(DateTime.Parse(Uri.UnescapeDataString(written), CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal)).IsEqualTo(utc);
+            foreach (var written in new[] { Written(sb => sb.AppendQueryValue(moment)), Written(sb => sb.AppendRoutePart(moment)) })
+                await Assert.That(DateTimeOffset.Parse(Uri.UnescapeDataString(written), CultureInfo.InvariantCulture)).IsEqualTo(moment);
+            foreach (var written in new[] { Written(sb => sb.AppendQueryValue(time)), Written(sb => sb.AppendRoutePart(time)) })
+                await Assert.That(TimeOnly.Parse(Uri.UnescapeDataString(written), CultureInfo.InvariantCulture)).IsEqualTo(time);
+        }
+
         /// <summary>Norwegian writes −5 with U+2212 and 1,5 with a comma: the server reads neither.</summary>
         [Test]
         public async Task Numbers_AreInvariant()
