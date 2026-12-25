@@ -7,5 +7,8 @@
 		<!-- A packages.lock.json beside each project: the version and content hash of every package, checked at each
 		     restore. Adding or updating a package changes it: commit it with the .csproj. -->
 		<RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+		<!-- Not from the packages an SDK brings (library-packs): a Linux distribution builds its own, with the same version and
+		     other content than the lock file says (NU1403). -->
+		<DisableImplicitLibraryPacksFolder>true</DisableImplicitLibraryPacksFolder>
 	</PropertyGroup>
 </Project>
